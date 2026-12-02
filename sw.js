@@ -1,5 +1,5 @@
 // Vergi Hesap Service Worker
-const CACHE_NAME = 'vergihesap-v9';
+const CACHE_NAME = 'vergihesap-v10';
 const ASSETS = [
   './',
   './index.html',

@@ -445,7 +445,7 @@ table.pr-t tr.hl2 td{background:#fff7ed;color:#c2410c;font-weight:800;}
     <div class="row"><span>KDV Matrahı</span><span id="res-kdv-matrahi">0 ₺</span></div>
     <div class="row"><span>KDV Tutarı</span><span id="res-kdv-tutar">0 ₺</span></div>
     <div class="row strong"><span>VERGİ TOPLAMI</span><span id="res-toplam-vergi">0 ₺</span></div>
-    <div class="row"><span>MTV (final'e dahil)</span><span id="res-mtv-ozet" style="color:var(--warning);">0 ₺</span></div>
+    <div class="row"><span id="res-mtv-ozet-lbl">MTV (final'e dahil)</span><span id="res-mtv-ozet" style="color:var(--warning);">0 ₺</span></div>
 
     <div class="otvsiz">
       <div class="lbl">ÖTV'SİZ FİNAL<br><small style="font-weight:600;color:var(--text-muted);">(ÖTV hariç maliyet)</small></div>
@@ -829,13 +829,17 @@ function calc(){
   if(oto&&oto.checked){var md=document.getElementById('mtv-deger');if(md)md.value=fmt(kdvM);}
   var mtv=calculateMTV();
 
-  /* Final: ÖTV oranı >0 ise ÖTV'li, değilse ÖTV'siz; MTV >0 ise dahil, değilse hariç */
-  window._finalEtiket={otvli:otvO>0,mtvDahil:mtv>0};
+  /* Final: ÖTV oranı >0 ise ÖTV'li, değilse ÖTV'siz.
+     MTV yalnız ÖTV'li finale eklenir (ÖTV ödenmeden tescil olmaz → ÖTV'siz hesapta MTV yok). */
+  var mtvDahil=otvO>0&&mtv>0, mtvFinal=mtvDahil?mtv:0;
+  window._finalEtiket={otvli:otvO>0,mtvDahil:mtvDahil};
   var fbB=document.getElementById('finalbar-baslik'),fbM=document.getElementById('finalbar-mtv');
   if(fbB)fbB.textContent=otvO>0?"ÖTV'Lİ FİNAL":"ÖTV'SİZ FİNAL";
-  if(fbM)fbM.textContent=mtv>0?'MTV DAHİL':'MTV HARİÇ';
-  sH('res-genel-eur',aEUR+dEUR+(kur?mtv/kur:0),true);
-  sH('res-genel-maliyet',(aEUR+dEUR)*kur+mtv);
+  if(fbM)fbM.textContent=mtvDahil?'MTV DAHİL':'MTV HARİÇ';
+  var mtvLbl=document.getElementById('res-mtv-ozet-lbl');
+  if(mtvLbl)mtvLbl.textContent=mtvDahil?"MTV (final'e dahil)":"MTV (final'e dahil değil)";
+  sH('res-genel-eur',aEUR+dEUR+(kur?mtvFinal/kur:0),true);
+  sH('res-genel-maliyet',(aEUR+dEUR)*kur+mtvFinal);
 
   saveState();
 }
