@@ -460,10 +460,10 @@ table.pr-t tr.hl2 td{background:#fff7ed;color:#c2410c;font-weight:800;}
 <!-- PDF / Yazdırma alanı (ekranda gizli) -->
 <div id="print-area"></div>
 
-<!-- Sabit ÖTV'li final barı -->
+<!-- Sabit final barı (ÖTV'li/ÖTV'siz ve MTV etiketi calc() ile dinamik) -->
 <div class="finalbar">
   <div class="inner">
-    <div class="lbl">ÖTV'Lİ FİNAL<small>MTV DAHİL</small></div>
+    <div class="lbl"><span id="finalbar-baslik">ÖTV'Lİ FİNAL</span><small id="finalbar-mtv">MTV DAHİL</small></div>
     <div class="amt">
       <div class="eur" id="res-genel-eur">0 €</div>
       <div class="tl" id="res-genel-maliyet">0 ₺</div>
@@ -829,7 +829,11 @@ function calc(){
   if(oto&&oto.checked){var md=document.getElementById('mtv-deger');if(md)md.value=fmt(kdvM);}
   var mtv=calculateMTV();
 
-  /* ÖTV'li final (MTV dahil) */
+  /* Final: ÖTV oranı >0 ise ÖTV'li, değilse ÖTV'siz; MTV >0 ise dahil, değilse hariç */
+  window._finalEtiket={otvli:otvO>0,mtvDahil:mtv>0};
+  var fbB=document.getElementById('finalbar-baslik'),fbM=document.getElementById('finalbar-mtv');
+  if(fbB)fbB.textContent=otvO>0?"ÖTV'Lİ FİNAL":"ÖTV'SİZ FİNAL";
+  if(fbM)fbM.textContent=mtv>0?'MTV DAHİL':'MTV HARİÇ';
   sH('res-genel-eur',aEUR+dEUR+(kur?mtv/kur:0),true);
   sH('res-genel-maliyet',(aEUR+dEUR)*kur+mtv);
 
@@ -885,6 +889,8 @@ function pdfYazdir(){
   var tarih=new Date().toLocaleDateString('tr-TR');
   var saat=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
   var otvOran=v('calc-otv-oran');
+  var fe=window._finalEtiket||{otvli:parseFloat(otvOran)>0,mtvDahil:true};
+  var feBaslik=fe.otvli?"ÖTV'Lİ FİNAL":"ÖTV'SİZ FİNAL", feMtv=fe.mtvDahil?'MTV dahil':'MTV hariç';
   function it(k,val){return '<div class="pr-item"><span class="k">'+k+'</span><b>'+val+'</b></div>';}
   function tr(k,val,hl){return '<tr'+(hl?' class="hl"':'')+'><td class="k">'+k+'</td><td class="v">'+val+'</td></tr>';}
 
@@ -932,12 +938,12 @@ function pdfYazdir(){
         '<div class="pr-meta">'+tarih+'<br>'+saat+'</div></div>'+
       '<div class="pr-sec">Araç Bilgileri</div><div class="pr-grid">'+araclar+'</div>'+
       '<div class="pr-sec">Fatura &amp; Masraflar</div><div class="pr-grid">'+fatura+'</div>'+
-      '<div class="pr-sec">Vergi Dökümü (ÖTV\'li)</div><table class="pr-t"><tbody>'+tablo+'</tbody></table>'+
+      '<div class="pr-sec">Vergi Dökümü ('+(fe.otvli?'ÖTV\'li':'ÖTV\'siz')+')</div><table class="pr-t"><tbody>'+tablo+'</tbody></table>'+
       '<div class="pr-sec">ÖTV\'siz Çekiş — Gümrükte Ödenecek</div><table class="pr-t"><tbody>'+otsTablo+'</tbody></table>'+
       '<div class="pr-sec">Sonuç</div>'+
       '<div class="pr-final otvsiz"><div class="lbl">ÖTV\'SİZ FİNAL</div>'+
         '<div class="amt"><div class="eur">'+r('res-otvsiz-eur')+'</div><div class="tl">'+r('res-otvsiz-maliyet')+'</div></div></div>'+
-      '<div class="pr-final otvli"><div class="lbl">ÖTV\'Lİ FİNAL <span style="font-weight:600;font-size:10px;">(MTV dahil)</span></div>'+
+      '<div class="pr-final otvli"><div class="lbl">'+feBaslik+' <span style="font-weight:600;font-size:10px;">('+feMtv+')</span></div>'+
         '<div class="amt"><div class="eur">'+r('res-genel-eur')+'</div><div class="tl">'+r('res-genel-maliyet')+'</div></div></div>'+
       '<div class="pr-foot">Bu rapor Vergi Hesap uygulamasıyla '+tarih+' tarihinde üretilmiştir. Yalnızca ön bilgi amaçlıdır; resmî beyan / gümrük belgesi değildir.</div>'+
     '</div>';
