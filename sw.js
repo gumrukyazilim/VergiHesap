@@ -1,11 +1,23 @@
 // Vergi Hesap Service Worker
-const CACHE_NAME = 'vergihesap-v11';
+const CACHE_NAME = 'vergihesap-v12';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
+  './css/app.css',
+  './js/auth.js',
+  './js/ui/app.js',
+  './js/ui/gorunum.js',
+  './js/ui/durum.js',
+  './js/ui/kur.js',
+  './js/ui/pdf.js',
+  './js/engine/vergi.js',
+  './js/engine/sayi.js',
+  './js/engine/otv.js',
+  './js/engine/mtv.js',
+  './js/engine/tablolar.js',
   './vendor/html2canvas.min.js',
   './vendor/jspdf.umd.min.js',
   './vendor/firebase-app-compat.js',

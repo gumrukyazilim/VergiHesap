@@ -1,0 +1,9 @@
+{
+  "name": "vergihesap",
+  "private": true,
+  "description": "Araç ithalat vergisi (ÖTV/KDV) ve 2026 MTV hesaplama — kurulum gerektirmeyen statik web uygulaması",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}
